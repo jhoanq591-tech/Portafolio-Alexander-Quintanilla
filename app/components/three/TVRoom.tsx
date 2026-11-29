@@ -5,9 +5,11 @@ import { Suspense, useEffect, useMemo, useRef, useState, type RefObject } from "
 import { Box3, Color, MathUtils, PerspectiveCamera, Vector3 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { createGlide, glide } from "./glide";
+import { sceneTime } from "./sceneTime";
 import { mergeRoom } from "./mergeRoom";
 import { animateRoom, buildRoom, ROOM_PROPS, type RoomState } from "./roomProps";
 import { play, startCrickets, toggleAudible, useAudible } from "./sounds";
+import { asset } from "../../../content/asset";
 
 // Sala del televisor: se mira desde el sofá, con un giro de 90° hacia cada lado.
 type Vec = [number, number, number];
@@ -137,17 +139,17 @@ function Room({ state, hits, onHover, onUse, onReady }: {
   onUse: (id: string) => void;
   onReady: () => void;
 }) {
-  const { scene } = useLoader(GLTFLoader, "/models/livingroom.glb");
+  const { scene } = useLoader(GLTFLoader, asset("/models/livingroom.glb"));
 
   // Las piezas se unen antes de preparar las animaciones y las zonas de clic.
   const materials = useMemo(() => mergeRoom(scene), [scene]);
 
   const { pieces, zones } = useMemo(() => buildRoom(scene), [scene]);
-  const light = useRef({ level: 1, since: -10, on: true });
+  const light = useRef({ level: 1, since: -Infinity, on: true });
   const shade = useRef(new Color());
 
-  useFrame(({ clock }, delta) => {
-    const time = clock.elapsedTime;
+  useFrame((_, delta) => {
+    const time = sceneTime();
     const step = Math.min(delta, 0.05);
     for (const piece of pieces) {
       // La perilla y las luces reaccionan junto con la caja de cable.

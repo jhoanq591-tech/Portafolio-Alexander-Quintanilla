@@ -3,6 +3,7 @@ import { Space_Grotesk, Unbounded } from "next/font/google";
 import { notFound } from "next/navigation";
 import { content, locales, name, type Locale } from "../../content/site";
 import "../globals.css";
+import "../holo.css";
 
 const sans = Space_Grotesk({ subsets: ["latin"], variable: "--font-sans" });
 const display = Unbounded({ subsets: ["latin"], variable: "--font-display" });

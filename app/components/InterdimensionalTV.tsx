@@ -2,29 +2,27 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useRef, useState } from "react";
-import { projects, skills, type Content } from "../../content/site";
+import { projects, type Content } from "../../content/site";
 
 const TVRoom = dynamic(() => import("./three/TVRoom"), { ssr: false });
 
-// TV con canales: cada canal es una "dimensión" del portafolio.
+// TV con canales: cada canal es un proyecto.
 export default function InterdimensionalTV({ t, room, active }: { t: Content; room: boolean; active: boolean }) {
   // Hasta que carga la sala 3D se usa el televisor simple.
   const [loaded, setLoaded] = useState(false);
   const onReady = useCallback(() => setLoaded(true), []);
   const screen = useRef<HTMLDivElement>(null);
   const inRoom = room && loaded;
-  const channels = [
-    ...projects.map((p) => ({
-      id: p.id as string,
-      name: p.name as string,
-      section: t.nav.projects,
-      text: t.projects[p.id],
-      tags: [...p.tags] as string[],
-      link: { href: p.repo as string, text: t.code },
-    })),
-    { id: "about", name: t.nav.about, section: t.nav.about, text: t.about, tags: [] as string[], link: { href: "#about", text: t.tv.more } },
-    { id: "skills", name: t.nav.skills, section: t.nav.skills, text: t.tv.skills, tags: [...skills.used, ...skills.learning], link: { href: "#skills", text: t.tv.more } },
-  ];
+  // Cada canal es un proyecto. Para añadir uno basta con agregarlo en content/site.ts.
+  const channels = projects.map((p) => ({
+    id: p.id as string,
+    name: p.name as string,
+    section: t.nav.projects,
+    text: t.projects[p.id],
+    tags: [...p.tags] as string[],
+    link: { href: p.repo as string, text: t.code },
+    demo: p.demo as string,
+  }));
   const [index, setIndex] = useState(0);
   const channel = channels[index];
   const go = (next: number) => setIndex((next + channels.length) % channels.length);
@@ -62,9 +60,13 @@ export default function InterdimensionalTV({ t, room, active }: { t: Content; ro
           <div key={channel.id} className="tv-program">
             <p className="tv-channel">{t.tv.channel} {index + 1} · {channel.section}</p>
             <h3>{channel.name}</h3>
+            <p className="tv-status">{t.inProgress}</p>
             <p>{channel.text}</p>
             {channel.tags.length > 0 && <ul className="tags">{channel.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>}
-            <a className="btn btn-solid" href={channel.link.href}>{channel.link.text} →</a>
+            <div className="tv-links">
+              {channel.demo && <a className="btn btn-solid" href={channel.demo} target="_blank" rel="noreferrer">{t.demo} ↗</a>}
+              <a className="btn btn-solid" href={channel.link.href} target="_blank" rel="noreferrer">{channel.link.text} →</a>
+            </div>
           </div>
           <span key={`static-${channel.id}`} className="tv-static" aria-hidden="true" />
         </div>

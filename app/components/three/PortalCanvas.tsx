@@ -1,7 +1,8 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useMemo, useRef, type RefObject } from "react";
+import { useMemo, useRef } from "react";
+import { between, timeline, trip, tripAge, type Scene } from "./trip";
 import { DataTexture, LinearFilter, RepeatWrapping, ShaderMaterial, Vector2 } from "three";
 
 // Portal plano de estilo animado, dibujado por completo con este shader.
@@ -15,6 +16,7 @@ const fragment = /* glsl */ `
   uniform float uTime;
   uniform float uRise;
   uniform float uHole;
+  uniform vec2 uOrigin;
 
   uniform sampler2D uNoise;
 
@@ -30,10 +32,10 @@ const fragment = /* glsl */ `
     vec2 frag = gl_FragCoord.xy;
     float diag = length(uSize);
 
-    // Abajo es una franja horizontal; al subir crece hasta cubrir la pantalla.
-    float rise = smoothstep(0.0, 1.0, uRise);
-    vec2 center = mix(vec2(.5, .035) * uSize, .5 * uSize, rise);
-    vec2 radius = mix(vec2(uSize.x * .56, uSize.y * .125), vec2(diag * .82), rise);
+    // Nace en un punto de la pantalla y crece hasta cubrirla.
+    float rise = uRise;
+    vec2 center = mix(uOrigin * uSize, .5 * uSize, rise);
+    vec2 radius = vec2(max(diag * .82 * rise, 1.0));
 
     vec2 q = (frag - center) / radius;
     float d = length(q);
@@ -106,31 +108,38 @@ function createNoise() {
   return texture;
 }
 
-type Props = { progress: RefObject<number>; onStep: (value: number) => void };
+type Props = { onSwap: (to: Scene) => void; onArrive: () => void };
 
-function Portal({ progress, onStep }: Props) {
-  const smooth = useRef<number | null>(null);
+function Portal({ onSwap, onArrive }: Props) {
   const material = useRef<ShaderMaterial>(null);
+  const swapped = useRef(0);
   const { gl } = useThree();
   const uniforms = useMemo(
-    () => ({ uNoise: { value: createNoise() }, uSize: { value: new Vector2(1, 1) }, uTime: { value: 0 }, uRise: { value: 0 }, uHole: { value: 0 } }),
+    () => ({ uNoise: { value: createNoise() }, uSize: { value: new Vector2(1, 1) }, uTime: { value: 0 }, uRise: { value: 0 }, uHole: { value: 0 }, uOrigin: { value: new Vector2(0.5, 0.52) } }),
     [],
   );
 
   useFrame((_, delta) => {
     const u = material.current?.uniforms;
     if (!u) return;
-    // El portal persigue al scroll con suavidad, sin saltos entre pasos de la rueda.
-    const target = progress.current;
-    const previous = smooth.current ?? target;
-    let p = previous + (target - previous) * (1 - Math.exp(-Math.min(delta, 0.05) * 11));
-    if (Math.abs(target - p) < 0.001) p = target;
-    smooth.current = p;
-    onStep(p);
     gl.getDrawingBufferSize(u.uSize.value);
     u.uTime.value += Math.min(delta, 0.05);
-    u.uRise.value = Math.min(1, Math.max(0, (p - 0.04) / 0.52));
-    u.uHole.value = Math.min(1, Math.max(0, (p - 0.62) / 0.34));
+    const to = trip.to;
+    if (!to) {
+      u.uRise.value = 0;
+      u.uHole.value = 0;
+      return;
+    }
+    const moments = timeline(to);
+    const age = tripAge();
+    u.uRise.value = between(age, moments.cover, moments.swap);
+    u.uHole.value = between(age, moments.reveal, moments.end);
+    // Cambia de escena una sola vez, cuando el portal ya cubre todo.
+    if (age >= moments.swap && swapped.current !== trip.start) {
+      swapped.current = trip.start;
+      onSwap(to);
+    }
+    if (age >= moments.end) onArrive();
   });
 
   return (
@@ -141,10 +150,11 @@ function Portal({ progress, onStep }: Props) {
   );
 }
 
-export default function PortalCanvas({ progress, onStep, active }: Props & { active: boolean }) {
+export default function PortalCanvas({ travelling, onSwap, onArrive }: Props & { travelling: boolean }) {
+  // Fuera de un viaje no dibuja nada: una capa 3D menos trabajando.
   return (
-    <Canvas className="portal-canvas" frameloop={active ? "always" : "never"} dpr={1} gl={{ alpha: true, premultipliedAlpha: false, antialias: false, depth: false }} aria-hidden="true">
-      <Portal progress={progress} onStep={onStep} />
+    <Canvas className={travelling ? "portal-canvas" : "portal-canvas idle"} frameloop={travelling ? "always" : "never"} dpr={1} gl={{ alpha: true, premultipliedAlpha: false, antialias: false, depth: false }} aria-hidden="true">
+      <Portal onSwap={onSwap} onArrive={onArrive} />
     </Canvas>
   );
 }

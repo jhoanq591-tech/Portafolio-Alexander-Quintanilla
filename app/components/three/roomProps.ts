@@ -41,7 +41,7 @@ export function buildRoom(scene: Object3D): { pieces: Piece[]; zones: Zone[] } {
     const name = /^fx_([a-z]+\d*)$/.exec(node.name)?.[1];
     if (!name) continue;
     const def = ROOM_PROPS.find((p) => p.match.test(name));
-    pieces.push({ name, node, home: node.position.clone(), def, hit: -10, lift: 0, value: name === "switch" ? 1 : 0 });
+    pieces.push({ name, node, home: node.position.clone(), def, hit: -Infinity, lift: 0, value: name === "switch" ? 1 : 0 });
     if (def) zones.push({ key: name, id: def.id, box: new Box3().setFromObject(node) });
   }
   scene.userData.room = { pieces, zones };
@@ -55,7 +55,7 @@ export function animateRoom(piece: Piece, state: RoomState, time: number, delta:
   const hovered = def !== undefined && state.hovered === def.id;
   piece.lift += ((hovered ? 1 : 0) - piece.lift) * (1 - Math.exp(-delta * 5));
   const h = piece.lift;
-  const age = time - piece.hit;
+  const age = Math.max(0, time - piece.hit);
   const fade = age < 1.5 ? Math.pow(1 - age / 1.5, 2) : 0;
   const toward = (goal: number, speed: number) => (piece.value += (goal - piece.value) * (1 - Math.exp(-delta * speed)));
 

@@ -1,14 +1,20 @@
 import Journey from "../components/Journey";
 import Menu from "../components/Menu";
-import { content, github, name, projects, skills, type Locale } from "../../content/site";
+import Panels from "../components/Panels";
+import { content, name, type Locale } from "../../content/site";
 
 export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
   const lang = (await params).lang as Locale;
   const t = content[lang];
   const other = lang === "es" ? "en" : "es";
-  const skillGroups = [
-    { title: t.usedTitle, list: skills.used },
-    { title: t.learningTitle, list: skills.learning },
+
+  // Orden del menú. Proyectos vive en la TV; el resto se abre en un panel.
+  const menu = [
+    { href: "#tv", text: t.nav.projects },
+    { href: "#about", text: t.nav.about },
+    { href: "#skills", text: t.nav.skills },
+    { href: "#contact", text: t.nav.contact },
+    { href: "#main", text: t.nav.home },
   ];
 
   return (
@@ -18,7 +24,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         <a className="brand" href="#main">{name}</a>
         <Menu
           label={t.menu}
-          items={Object.entries(t.nav).map(([id, text]) => ({ href: `#${id}`, text }))}
+          items={menu}
           language={{ href: `/${other}`, text: t.otherLanguage, lang: other }}
         />
       </header>
@@ -26,41 +32,9 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       <main id="main">
         <Journey t={t} />
 
-        <section id="about">
-          <h2>{t.nav.about}</h2>
-          <p>{t.about}</p>
-        </section>
-
-        <section id="skills">
-          <h2>{t.nav.skills}</h2>
-          {skillGroups.map((group) => (
-            <div key={group.title}>
-              <h3>{group.title}</h3>
-              <ul className="tags">{group.list.map((s) => <li key={s}>{s}</li>)}</ul>
-            </div>
-          ))}
-        </section>
-
-        <section id="projects">
-          <h2>{t.nav.projects}</h2>
-          <div className="grid">
-            {projects.map((p) => (
-              <article key={p.id}>
-                <h3>{p.name}</h3>
-                <p>{t.projects[p.id]}</p>
-                <ul className="tags">{p.tags.map((s) => <li key={s}>{s}</li>)}</ul>
-                <a href={p.repo} aria-label={`${t.code}: ${p.name}`}>{t.code} →</a>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section id="contact">
-          <h2>{t.nav.contact}</h2>
-          <p>{t.contactText}</p>
-          <a className="button" href={github}>GitHub</a>
-        </section>
       </main>
+
+      <Panels t={t} lang={lang} />
 
       <footer>
         <p>© {new Date().getFullYear()} {name}</p>

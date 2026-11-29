@@ -7,9 +7,10 @@ La portada toma como referencia de diseño https://nareshkhatri.dev; el código 
 ## Qué incluye
 
 - Garaje 3D con cámara que sigue el ratón y objetos animados con sonido.
-- Portal animado con un shader propio, controlado por el scroll.
+- Lanzaportales de diseño propio: dispara, abre un portal en la pared y lleva a la TV.
+- Paneles holográficos para Sobre mí, Habilidades y Contacto, con enlace propio.
 - Sala vista desde el sofá, con giro de 90° a cada lado; los canales de la TV muestran
-  proyectos, información personal y habilidades.
+  los proyectos.
 - Interruptores de luz en las dos escenas.
 - Pantalla de carga y versión simple para quien pide reducir el movimiento o no tiene WebGL 2.
 

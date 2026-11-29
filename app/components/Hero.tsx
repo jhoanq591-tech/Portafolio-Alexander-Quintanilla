@@ -1,6 +1,7 @@
 import { FaGithub, FaLinkedin, FaXTwitter } from "react-icons/fa6";
 import { FiFile } from "react-icons/fi";
 import { links, name, type Content } from "../../content/site";
+import { asset } from "../../content/asset";
 
 // Si todavía no hay enlace, se muestra el botón sin destino.
 function MaybeLink({ href, className, label, pending, children }: {
@@ -32,7 +33,7 @@ export default function Hero({ t, backdrop, ready, loading }: { t: Content; back
       {backdrop}
       {/* Imagen del garaje mientras carga el 3D; también es el fondo de la versión simple. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className={ready ? "poster gone" : "poster"} src="/posters/garage.jpg" alt="" fetchPriority="high" />
+      <img className={ready ? "poster gone" : "poster"} src={asset("/posters/garage.jpg")} alt="" fetchPriority="high" />
       {loading && (
         <p className="loader" role="status">
           <span aria-hidden="true" />
@@ -64,7 +65,8 @@ export default function Hero({ t, backdrop, ready, loading }: { t: Content; back
         </div>
       </div>
       {ready && <p className="explore">{t.explore}</p>}
-      <a className="scroll-cue" href="#tv" aria-label={t.tv.title}><span /></a>
+      <a className="tv-shortcut btn" href="#tv">📺 {t.seeProjects}</a>
+      {!ready && <a className="scroll-cue" href="#tv" aria-label={t.tv.title}><span /></a>}
     </section>
   );
 }

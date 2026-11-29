@@ -1,0 +1,165 @@
+/* Proyección holográfica de Sobre mí, Habilidades y Contacto.
+   No es una tarjeta: es luz que sale del objeto del garaje. */
+
+.panel {
+  --holo: #a8ff8a;
+  --holo-text: #e9ffe4;
+  --holo-soft: #b4d6c0;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--holo-text);
+  overflow: hidden;
+}
+.panel[open] { display: flex; align-items: center; justify-content: flex-end; }
+/* Oscurecido suave solo donde va el texto, para que se lea sobre cualquier fondo. */
+.panel::backdrop { background: linear-gradient(90deg, transparent 34%, #02100ac7 62%, #010805eb); }
+body:has(.panel[open]) { overflow: hidden; }
+
+/* Haz de luz: los puntos los calcula la cámara del garaje en cada cuadro. */
+.beam { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
+.beam polygon { fill: url(#beam-light); }
+.beam path { fill: none; stroke: var(--holo); stroke-width: 1; opacity: .55; stroke-dasharray: 5 7; }
+.beam circle { fill: none; stroke: var(--holo); stroke-width: 2; }
+.beam .beam-pulse { opacity: .4; transform-box: fill-box; transform-origin: center; scale: 2; }
+
+.holo-stage { position: relative; width: min(30rem, 44%); margin-right: clamp(1rem, 4vw, 4rem); perspective: 1100px; }
+.holo {
+  position: relative;
+  max-height: calc(100svh - 6.5rem);
+  overflow-y: auto;
+  padding: 1.4rem 1.5rem 1.1rem;
+  transform: rotateY(-8deg);
+  transform-origin: right center;
+  scrollbar-width: thin;
+  scrollbar-color: #a8ff8a55 transparent;
+  animation: holo-on .65s .12s both cubic-bezier(.2, .8, .2, 1);
+}
+/* Marcas de encuadre en las esquinas, en lugar de un borde. */
+.holo-stage::before {
+  content: "";
+  position: absolute;
+  inset: -.4rem;
+  pointer-events: none;
+  --corner: linear-gradient(var(--holo), var(--holo));
+  background:
+    var(--corner) left top / 2.2rem 2px, var(--corner) left top / 2px 2.2rem,
+    var(--corner) right top / 2.2rem 2px, var(--corner) right top / 2px 2.2rem,
+    var(--corner) left bottom / 2.2rem 2px, var(--corner) left bottom / 2px 2.2rem,
+    var(--corner) right bottom / 2.2rem 2px, var(--corner) right bottom / 2px 2.2rem;
+  background-repeat: no-repeat;
+  opacity: .8;
+  animation: holo-corners .5s both;
+}
+/* Una pasada de luz al encenderse. */
+.holo-stage::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--holo), transparent);
+  animation: holo-sweep .9s .15s both ease-in-out;
+}
+@keyframes holo-on {
+  0% { opacity: 0; clip-path: inset(49.5% 0 49.5% 0); }
+  35% { opacity: 1; clip-path: inset(49.5% 0 49.5% 0); }
+  55% { opacity: .35; }
+  65% { opacity: 1; }
+  100% { opacity: 1; clip-path: inset(-5% -5% -5% -5%); }
+}
+@keyframes holo-corners { from { opacity: 0; transform: scale(.86); } }
+@keyframes holo-sweep { 0% { opacity: 0; top: 0; } 20% { opacity: 1; } 100% { opacity: 0; top: 100%; } }
+
+.holo-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.holo-source { font: 500 .7rem ui-monospace, "Cascadia Mono", monospace; letter-spacing: .18em; text-transform: uppercase; color: var(--holo); }
+.holo h2 { margin: .1rem 0 0; font-size: clamp(1.6rem, 3vw, 2.2rem); text-shadow: 0 0 18px #5dff4a66; }
+.holo h3 { margin: 1.3rem 0 .5rem; font: 700 .75rem ui-monospace, "Cascadia Mono", monospace; letter-spacing: .16em; text-transform: uppercase; color: var(--holo); }
+.holo p { color: var(--holo-text); max-width: none; }
+.holo a { color: var(--holo); }
+.holo button { font-family: var(--font-sans), sans-serif; color: var(--holo-text); background: none; border: 0; cursor: pointer; }
+.holo button:focus-visible, .holo a:focus-visible { outline: 2px solid var(--holo); outline-offset: 3px; }
+.holo-close { flex: none; display: flex; align-items: center; gap: .45rem; padding: .35rem 0; font-size: .85rem; font-weight: 700; }
+.holo-close:hover { color: var(--holo) !important; }
+
+/* ---------- Sobre mí: bitácora con chinchetas e hilo, como el tablero ---------- */
+.thread { list-style: none; margin-top: 1.1rem; }
+.thread > li { position: relative; padding: 0 0 1.25rem 2rem; }
+.thread > li::before { content: ""; position: absolute; z-index: 1; left: .1rem; top: .2rem; width: .8rem; height: .8rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9d93, #d23b34 55%, #7c1714); box-shadow: 0 0 10px #ff5a4d99; }
+.thread > li:not(:last-child)::after { content: ""; position: absolute; left: .47rem; top: .8rem; bottom: -.25rem; width: 1px; background: #e0574f; opacity: .75; transform-origin: top; animation: thread-down .5s .55s both; }
+@keyframes thread-down { from { transform: scaleY(0); } }
+.thread h3 { margin: 0 0 .35rem; }
+.thread small { color: var(--holo-soft); }
+.words { list-style: none; display: flex; flex-wrap: wrap; column-gap: .55rem; }
+.words li:not(:last-child)::after { content: "/"; margin-left: .55rem; color: #a8ff8a80; }
+
+/* ---------- Habilidades: tabla de elementos del laboratorio ---------- */
+.elements { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(6.2rem, 1fr)); gap: .55rem; }
+.element { position: relative; display: flex; flex-direction: column; gap: .1rem; min-height: 5.7rem; padding: .4rem .55rem .5rem; border-top: 2px solid var(--holo); background: linear-gradient(180deg, #8cf25a24, transparent 85%); animation: element-in .35s both; }
+.element b { font: 700 1.7rem/1.15 var(--font-display), sans-serif; text-shadow: 0 0 14px #5dff4a80; }
+.element span { font-size: .8rem; font-weight: 700; line-height: 1.2; }
+.element a { margin-top: auto; font-size: .7rem; line-height: 1.25; }
+.element i { position: absolute; top: .35rem; right: .45rem; font: 500 .65rem ui-monospace, monospace; font-style: normal; color: var(--holo-soft); }
+/* Lo que estás aprendiendo todavía se está "sintetizando". */
+.element.brewing { border-top-style: dashed; border-top-color: #3ad6c5; background: linear-gradient(180deg, #3ad6c51c, transparent 85%); }
+.element.brewing b { color: #9ff3e8; text-shadow: none; }
+@keyframes element-in { from { opacity: 0; transform: translateY(.6rem); } }
+
+/* ---------- Contacto: sintonizador de la radio ---------- */
+.wave { display: block; width: 100%; height: 3.2rem; margin-top: .9rem; overflow: hidden; }
+.wave path { fill: none; stroke: var(--holo); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.wave g { animation: wave-move 2.4s linear infinite; }
+@keyframes wave-move { to { transform: translateX(-200px); } }
+.dial { height: .8rem; margin-bottom: .6rem; background: repeating-linear-gradient(90deg, #a8ff8a99 0 1px, transparent 1px 11px); position: relative; }
+.dial::after { content: ""; position: absolute; top: -.35rem; bottom: -.35rem; left: 62%; width: 2px; background: #ff5a4d; box-shadow: 0 0 8px #ff5a4d; animation: tune 1.6s .3s both cubic-bezier(.3, .9, .3, 1); }
+@keyframes tune { from { left: 4%; } }
+.stations { list-style: none; }
+.stations li { border-bottom: 1px solid #a8ff8a33; }
+.stations a, .stations button { display: grid; grid-template-columns: 4rem 1fr auto; align-items: baseline; gap: .75rem; width: 100%; padding: .8rem .2rem; text-align: left; text-decoration: none; font-size: 1.05rem; font-weight: 700; color: var(--holo-text) !important; }
+.stations em { font: 500 .75rem ui-monospace, monospace; font-style: normal; color: var(--holo); }
+.stations small { font-weight: 500; font-size: .8rem; color: var(--holo-soft); }
+.stations a:hover, .stations button:hover { background: linear-gradient(90deg, #8cf25a26, transparent); }
+
+/* ---------- pasar de una sección a otra ---------- */
+.holo-nav { display: flex; justify-content: space-between; gap: .75rem; margin-top: 1.4rem; padding-top: .65rem; border-top: 1px solid #a8ff8a4d; }
+.holo-nav button { padding: .35rem 0; font-size: .85rem; font-weight: 700; }
+.holo-nav button:hover { color: var(--holo); }
+
+/* ---------- móvil: la proyección sube desde abajo y no se inclina ---------- */
+@media (max-width: 48rem) {
+  .panel[open] { align-items: flex-end; justify-content: center; }
+  .panel::backdrop { background: linear-gradient(0deg, #010805f2 48%, #02100ac4 58%, transparent 70%); }
+  .holo-stage { width: calc(100% - 1.6rem); margin: 0 0 .8rem; }
+  .holo { max-height: 54svh; padding: .9rem .8rem .6rem; transform: none; }
+  .elements { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holo, .holo-stage::before, .holo-stage::after, .thread > li::after, .element, .dial::after, .wave g { animation: none; }
+  .holo-stage::after { display: none; }
+}
+
+/* Pantallas de escritorio bajas: elementos más compactos para ver la tabla completa. */
+@media (min-width: 48.0625rem) and (max-height: 52rem) {
+  .holo { padding-block: .8rem .6rem; }
+  .holo-stage { width: min(32rem, 46%); }
+  .holo h2 { font-size: 1.6rem; }
+  .holo .elements { grid-template-columns: repeat(5, 1fr); gap: .4rem; }
+  .element { min-height: 4.5rem; padding: .25rem .35rem .3rem; }
+  .element b { font-size: 1.2rem; }
+  .element span { font-size: .72rem; overflow-wrap: anywhere; }
+  .element a { font-size: .62rem; }
+  .element i { top: .25rem; right: .3rem; }
+  .holo .elements + h3, .holo h3 { margin-block: .65rem .3rem; }
+  .holo .thread h3 { margin: 0 0 .35rem; }
+  .holo-nav { margin-top: .7rem; padding-top: .35rem; }
+}

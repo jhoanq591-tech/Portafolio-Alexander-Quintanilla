@@ -6,33 +6,29 @@ import type { Content } from "../../content/site";
 import Hero from "./Hero";
 import InterdimensionalTV from "./InterdimensionalTV";
 import type { Hotspot } from "./three/GarageCanvas";
+import { startTrip, trip, type Scene } from "./three/trip";
 
 // El código 3D solo se descarga si el dispositivo lo va a usar.
 const GarageCanvas = dynamic(() => import("./three/GarageCanvas"), { ssr: false });
 const PortalCanvas = dynamic(() => import("./three/PortalCanvas"), { ssr: false });
 
-const SWAP = 0.59; // punto en el que el portal cubre todo y cambia la escena
+// Qué escena pide una dirección. Los paneles (#about…) no cambian de escena.
+function sceneFor(hash: string): Scene | null {
+  if (hash === "#tv") return "tv";
+  if (hash === "" || hash === "#main") return "garage";
+  return null;
+}
 
 export default function Journey({ t }: { t: Content }) {
-  const root = useRef<HTMLDivElement>(null);
-  const progress = useRef(0);
   const [immersive, setImmersive] = useState(false);
   const [ready, setReady] = useState(false);
-  const [view, setView] = useState({ moving: false, tv: false, visible: true, done: false });
+  const [scene, setScene] = useState<Scene>("garage");
+  const [travelling, setTravelling] = useState(false);
+  const current = useRef<Scene>("garage");
 
   const onReady = useCallback(() => setReady(true), []);
 
-  // Recibe el avance ya suavizado, para que el cambio de escena coincida con el portal.
-  const step = useCallback((p: number) => {
-    const fade = String(Math.max(0, 1 - p * 5));
-    root.current?.querySelectorAll<HTMLElement>(".hero-text, .explore, .hero .pins").forEach((node) => {
-      if (node.style.opacity !== fade) node.style.opacity = fade;
-    });
-    const next = { moving: p > 0.015, tv: p >= SWAP, done: p > 0.985 };
-    setView((old) => (old.moving === next.moving && old.tv === next.tv && old.done === next.done ? old : { ...old, ...next }));
-  }, []);
-
-  // Sin WebGL o con "reducir movimiento" se usa la versión simple.
+  // Sin WebGL o con "reducir movimiento" se usa la versión simple: una escena debajo de la otra.
   useEffect(() => {
     const query = matchMedia("(prefers-reduced-motion: reduce)");
     const hasWebGL = Boolean(document.createElement("canvas").getContext("webgl2"));
@@ -42,58 +38,79 @@ export default function Journey({ t }: { t: Content }) {
     return () => query.removeEventListener("change", update);
   }, []);
 
-  // El avance sale del scroll normal del navegador; no se bloquea la rueda.
+  // La dirección manda: menú, botones, la pistola y "Atrás" pasan todos por aquí.
   useEffect(() => {
-    const el = root.current;
-    if (!immersive || !el) return;
-    const update = () => {
-      const box = el.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, -box.top / Math.max(1, box.height - innerHeight)));
-      progress.current = p;
-      const visible = box.bottom > 0;
-      // Al volver hacia arriba hay que reactivar la animación del portal.
-      const wake = p < 0.985;
-      setView((old) => (old.visible === visible && !(wake && old.done) ? old : { ...old, visible, done: wake ? false : old.done }));
+    if (!immersive) return;
+    // Quien entra con un enlace directo a la TV llega sin viaje.
+    if (location.hash === "#tv") {
+      current.current = "tv";
+      setScene("tv");
+    }
+    const sync = () => {
+      const goal = sceneFor(location.hash);
+      if (!goal || trip.to || goal === current.current) return;
+      scrollTo({ top: 0, behavior: "instant" });
+      startTrip(goal);
+      setTravelling(true);
     };
-    update();
-    addEventListener("scroll", update, { passive: true });
-    addEventListener("resize", update);
+    addEventListener("hashchange", sync);
+    addEventListener("popstate", sync);
     return () => {
-      removeEventListener("scroll", update);
-      removeEventListener("resize", update);
+      removeEventListener("hashchange", sync);
+      removeEventListener("popstate", sync);
     };
   }, [immersive]);
 
-  const labels: Record<Hotspot | "light", string> = {
+  // El portal avisa cuando tapa toda la pantalla (se cambia de escena) y cuando termina.
+  const onSwap = useCallback((to: Scene) => {
+    current.current = to;
+    setScene(to);
+  }, []);
+  const onArrive = useCallback(() => {
+    trip.to = null;
+    setTravelling(false);
+    // Si durante el viaje se pidió otro destino, se atiende ahora.
+    setTimeout(() => dispatchEvent(new Event("hashchange")));
+  }, []);
+
+  // El menú y la portada se adaptan a la escena y se apartan durante el viaje.
+  useEffect(() => {
+    document.body.dataset.scene = immersive ? scene : "garage";
+    if (travelling) document.body.dataset.trip = "true";
+    else delete document.body.dataset.trip;
+  }, [immersive, scene, travelling]);
+
+  const labels: Record<Hotspot | "light" | "projects", string> = {
     light: t.light,
     projects: t.nav.projects,
+    about: t.nav.about,
     skills: t.nav.skills,
     contact: t.nav.contact,
   };
-  const pick = (id: Hotspot) => document.getElementById(id)?.scrollIntoView();
+  // Cada objeto del garaje cambia la dirección: abre su panel o inicia el viaje.
+  const pick = (id: Hotspot | "projects") => {
+    location.hash = id === "projects" ? "tv" : id;
+  };
+
+  const inTV = immersive && scene === "tv";
 
   return (
-    <div ref={root} className={immersive ? "journey immersive" : "journey"}>
+    <div className={immersive ? "journey immersive" : "journey"}>
       <div className="stage">
-        <div className="layer layer-garage" inert={immersive && view.tv}>
+        <div className="layer layer-garage" inert={inTV}>
           <Hero
             t={t}
             ready={immersive && ready}
             loading={immersive && !ready}
-            backdrop={immersive && <GarageCanvas active={view.visible && !view.moving} labels={labels} sound={t.sound} onPick={pick} onReady={onReady} />}
+            backdrop={immersive && <GarageCanvas active={scene === "garage"} labels={labels} sound={t.sound} onPick={pick} onReady={onReady} />}
           />
         </div>
-        <div className="layer layer-tv" inert={immersive && !view.tv}>
-          <InterdimensionalTV t={t} room={immersive} active={immersive && view.tv && view.visible} />
+        <div className="layer layer-tv" inert={immersive && !inTV}>
+          <InterdimensionalTV t={t} room={immersive} active={inTV} />
         </div>
-        {immersive && (
-          <>
-            <PortalCanvas progress={progress} onStep={step} active={view.visible && !view.done} />
-            {!view.done && <a className="skip-trip btn" href="#about">{t.skipTrip}</a>}
-          </>
-        )}
+        {immersive && <PortalCanvas travelling={travelling} onSwap={onSwap} onArrive={onArrive} />}
       </div>
-      {/* destino del enlace a la TV: el final del viaje */}
+      {/* destino del enlace a la TV */}
       <span id="tv" />
     </div>
   );

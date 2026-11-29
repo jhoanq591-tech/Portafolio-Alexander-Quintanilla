@@ -1,6 +1,5 @@
 node_modules/
 .next/
-.claude/
 out/
 next-env.d.ts
 *.tsbuildinfo

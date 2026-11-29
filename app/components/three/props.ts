@@ -14,7 +14,7 @@ export type PropDef = {
 
 export const PROPS: PropDef[] = [
   { id: "light", match: /^switch$/, motion: "switch", sound: "switch" },
-  { id: "projects", match: /^board/, motion: "paper", oneZone: true },
+  { id: "about", match: /^board/, motion: "paper", oneZone: true },
   { id: "skills", match: /^flask/, motion: "flask", sound: "clink" },
   { id: "contact", match: /^radio$/, motion: "radio" },
   { id: "hammer", match: /^hammer$/, motion: "tap", sound: "thud" },
@@ -70,7 +70,7 @@ export function buildItems(scene: Object3D): Item[] {
     nodes.forEach((n) => node.attach(n));
     const index = counts.get(prop.id) ?? 0;
     counts.set(prop.id, index + 1);
-    items.push({ prop, index, node, home: pivot.clone(), box, lift: 0, since: -1, hit: -10, angle: 0, velocity: 0 });
+    items.push({ prop, index, node, home: pivot.clone(), box, lift: 0, since: -1, hit: -Infinity, angle: 0, velocity: 0 });
   }
   scene.userData.items = items;
   return items;
@@ -109,7 +109,7 @@ export function animate(item: Item, hovered: boolean, time: number, delta: numbe
   item.lift += (goal - item.lift) * (1 - Math.exp(-delta * speed));
   const h = item.lift;
 
-  const age = time - item.hit;
+  const age = Math.max(0, time - item.hit);
   const k = Math.min(1, age / HIT_SECONDS);
   const fade = (1 - k) * (1 - k);
 
