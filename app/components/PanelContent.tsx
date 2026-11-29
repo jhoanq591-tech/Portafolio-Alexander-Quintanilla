@@ -29,7 +29,7 @@ export function About({ t, lang }: { t: Content; lang: Locale }) {
 // Símbolo de cada tecnología, como en una tabla de elementos.
 const SYMBOLS: Record<string, string> = {
   HTML: "Ht", CSS: "Cs", JavaScript: "Js", Java: "Jv", JDBC: "Jd", Python: "Py", MySQL: "My",
-  TypeScript: "Ts", React: "Re", "Next.js": "Nx", "Node.js": "Nd", PostgreSQL: "Pg",
+  TypeScript: "Ts", React: "Re", "Next.js": "Nx", "Node.js": "Nd", "MySQL Server": "Ms",
 };
 
 function Element({ name, number, brewing, children }: { name: string; number: number; brewing?: boolean; children?: React.ReactNode }) {

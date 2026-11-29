@@ -29,7 +29,7 @@ export const content = {
     seeProjects: "Ver proyectos en la TV",
     panel: {
       source: { about: "Proyección · tablero", skills: "Análisis · frascos", contact: "Señal entrante · radio" },
-      goal: "Mi meta", learning: "Ahora estoy aprendiendo", journey: "Mi recorrido",
+      goal: "Perfil", learning: "Ahora estoy aprendiendo", journey: "Mi recorrido",
       groups: { frontend: "Frontend", backend: "Backend y lenguajes", data: "Bases de datos" },
       usedIn: "Usado en", repos: "En mis repositorios",
       open: "Abrir", copy: "Copiar correo", copied: "Correo copiado", email: "Correo",
@@ -43,7 +43,7 @@ export const content = {
       previous: "Canal anterior",
       next: "Canal siguiente",
     },
-    title: "Desarrollador Full Stack en formación",
+    title: "Desarrollador Full Stack con IA",
     resume: "Currículum",
     hire: "Contrátame",
     menu: "Menú",
@@ -54,7 +54,7 @@ export const content = {
     nav: { about: "Sobre mí", skills: "Habilidades", projects: "Proyectos", contact: "Contacto", home: "Volver al garaje" },
     close: "Cerrar",
     inProgress: "En mejora",
-    about: "Mi meta es ser desarrollador full stack. Este portafolio reúne mis proyectos y crecerá junto con mi aprendizaje.",
+    about: "Soy desarrollador full stack con IA. Creo aplicaciones web apoyándome en herramientas de inteligencia artificial y sigo ampliando mis habilidades.",
     usedTitle: "Presentes en mis repositorios",
     learningTitle: "En mi ruta de aprendizaje",
     code: "Ver código",
@@ -77,7 +77,7 @@ export const content = {
     seeProjects: "See projects on the TV",
     panel: {
       source: { about: "Projection · corkboard", skills: "Analysis · flasks", contact: "Incoming signal · radio" },
-      goal: "My goal", learning: "Currently learning", journey: "My journey",
+      goal: "Profile", learning: "Currently learning", journey: "My journey",
       groups: { frontend: "Frontend", backend: "Backend and languages", data: "Databases" },
       usedIn: "Used in", repos: "In my repositories",
       open: "Open", copy: "Copy email", copied: "Email copied", email: "Email",
@@ -91,7 +91,7 @@ export const content = {
       previous: "Previous channel",
       next: "Next channel",
     },
-    title: "Aspiring Full Stack Developer",
+    title: "AI-Assisted Full Stack Developer",
     resume: "Resume",
     hire: "Hire Me",
     menu: "Menu",
@@ -102,7 +102,7 @@ export const content = {
     nav: { about: "About", skills: "Skills", projects: "Projects", contact: "Contact", home: "Back to the garage" },
     close: "Close",
     inProgress: "Being improved",
-    about: "My goal is to become a full stack developer. This portfolio collects my projects and will grow as I learn.",
+    about: "I am an AI-assisted full stack developer. I build web applications with the help of artificial intelligence tools and keep expanding my skills.",
     usedTitle: "Found in my repositories",
     learningTitle: "On my learning path",
     code: "View code",
@@ -122,7 +122,7 @@ export type Content = (typeof content)[Locale];
 
 export const skills = {
   used: ["HTML", "CSS", "JavaScript", "Python", "Java"],
-  learning: ["TypeScript", "React", "Next.js", "Node.js", "PostgreSQL"],
+  learning: ["TypeScript", "React", "Next.js", "Node.js", "MySQL Server"],
 };
 
 export const projects = [
