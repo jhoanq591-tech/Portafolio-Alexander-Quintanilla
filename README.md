@@ -1,48 +1,38 @@
-# Portafolio de Alexander Quintanilla
+# Alexander Quintanilla · Portafolio
 
-Portafolio interactivo en 3D, en español e inglés, con un recorrido entre dos escenas:
-un garaje-laboratorio, un portal y una sala con una televisión interdimensional.
-La portada toma como referencia de diseño https://nareshkhatri.dev; el código es propio.
+Portafolio interactivo en 3D, disponible en español e inglés. El recorrido empieza en un garaje-laboratorio
+y, a través de un portal, llega a una sala donde cada canal del televisor presenta un proyecto.
 
-## Qué incluye
+**[Visitar el portafolio →](https://jhoanq591-tech.github.io/Portafolio-Alexander-Quintanilla/)**
 
-- Garaje 3D con cámara que sigue el ratón y objetos animados con sonido.
-- Lanzaportales de diseño propio: dispara, abre un portal en la pared y lleva a la TV.
-- Paneles holográficos para Sobre mí, Habilidades y Contacto, con enlace propio.
-- Sala vista desde el sofá, con giro de 90° a cada lado; los canales de la TV muestran
-  los proyectos.
-- Interruptores de luz en las dos escenas.
-- Pantalla de carga y versión simple para quien pide reducir el movimiento o no tiene WebGL 2.
+![Garaje 3D con la presentación y los accesos a cada sección](docs/garaje.jpg)
+
+![Sala con el televisor que presenta los proyectos](docs/tv.jpg)
+
+## La experiencia
+
+- **Garaje 3D:** la cámara acompaña el movimiento del ratón y los objetos responden con animaciones y sonido.
+- **Portal:** un lanzaportales de diseño propio conecta el garaje con la sala de proyectos.
+- **Paneles holográficos:** presentan el perfil, las habilidades y el contacto.
+- **TV interdimensional:** cada canal muestra un proyecto, con acceso a su código y, cuando está disponible, a su demo.
+- **Versión simplificada:** para quienes prefieren reducir el movimiento o usan un navegador sin WebGL 2.
 
 ## Tecnologías
 
-Next.js, React, TypeScript, Three.js, React Three Fiber, Web Audio y CSS.
-Los modelos se prepararon con Blender.
+Next.js · React · TypeScript · Three.js · React Three Fiber · Web Audio · CSS · Blender
 
-## Uso local
+## Contacto
 
-Requiere Node.js 20.9 o superior.
-
-```bash
-npm install
-npm run dev
-```
-
-Abre http://localhost:3000.
-
-## Editar el contenido
-
-Los textos, enlaces, habilidades y proyectos están en `content/site.ts`.
+- [LinkedIn](https://www.linkedin.com/in/jhoan-quintanilla-54b8643b5)
+- [X](https://x.com/jhoanq591)
+- [GitHub](https://github.com/jhoanq591-tech)
+- [Currículum](https://drive.google.com/file/d/1_aQUkziigOFrZ81EXPNRdHoAVcHqvM-j/view?usp=sharing)
 
 ## Créditos y derechos
 
-El modelo del garaje es obra de Mumladze28 (CC BY 4.0). Detalles en [CREDITS.md](CREDITS.md).
-Este es un proyecto personal de fan, no oficial ni afiliado con los titulares de Rick and Morty.
+- Modelo del garaje: *Rick and Morty Garage (Fan Art)*, de Mumladze28, con licencia
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), adaptado para la web.
+  Los detalles están en [CREDITS.md](CREDITS.md).
+- Referencia de diseño para la portada: [nareshkhatri.dev](https://nareshkhatri.dev).
 
-## Pendiente
-
-- Enlaces de currículum, X y LinkedIn.
-- Más detalle y capturas de los proyectos.
-- Pruebas en teléfonos reales y revisión de accesibilidad.
-- Recuperar los colores de los líquidos de los frascos.
-- Despliegue.
+Proyecto personal de fan, no oficial y sin afiliación con los titulares de *Rick and Morty*.
