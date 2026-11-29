@@ -6,7 +6,13 @@ export const name = "Alexander Quintanilla";
 export const github = "https://github.com/jhoanq591-tech";
 
 // Pega aquí tus enlaces. Mientras estén vacíos, el botón no lleva a ningún sitio.
-export const links = { resume: "", x: "", github, linkedin: "", email: "" };
+export const links = {
+  resume: "https://drive.google.com/file/d/1_aQUkziigOFrZ81EXPNRdHoAVcHqvM-j/view?usp=sharing",
+  x: "https://x.com/jhoanq591",
+  github,
+  linkedin: "https://www.linkedin.com/in/jhoan-quintanilla-54b8643b5",
+  email: "",
+};
 
 // Tu historia en pasos. Mientras esté vacía no se muestra. Ejemplo:
 //   { when: "2026", title: "Qué empecé", text: "Una frase corta." }
