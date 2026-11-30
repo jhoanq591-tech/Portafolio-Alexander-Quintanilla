@@ -26,7 +26,7 @@ Next.js · React · TypeScript · Three.js · React Three Fiber · Web Audio · 
 - [LinkedIn](https://www.linkedin.com/in/jhoan-quintanilla-54b8643b5)
 - [X](https://x.com/jhoanq591)
 - [GitHub](https://github.com/jhoanq591-tech)
-- [Currículum](https://drive.google.com/file/d/1_aQUkziigOFrZ81EXPNRdHoAVcHqvM-j/view?usp=sharing)
+- [Currículum](https://drive.google.com/file/d/1uSxZvSJKSGB7bLSdkQEdruJZEwwIFgQn/view?usp=sharing)
 
 ## Créditos y derechos
 

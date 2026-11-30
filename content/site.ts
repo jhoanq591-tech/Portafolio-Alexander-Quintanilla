@@ -7,7 +7,7 @@ export const github = "https://github.com/jhoanq591-tech";
 
 // Pega aquí tus enlaces. Mientras estén vacíos, el botón no lleva a ningún sitio.
 export const links = {
-  resume: "https://drive.google.com/file/d/1_aQUkziigOFrZ81EXPNRdHoAVcHqvM-j/view?usp=sharing",
+  resume: "https://drive.google.com/file/d/1uSxZvSJKSGB7bLSdkQEdruJZEwwIFgQn/view?usp=sharing",
   x: "https://x.com/jhoanq591",
   github,
   linkedin: "https://www.linkedin.com/in/jhoan-quintanilla-54b8643b5",
